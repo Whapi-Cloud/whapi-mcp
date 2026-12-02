@@ -1,8 +1,8 @@
 const fetch = require('node-fetch');
-module.exports = async function makeCall(args, env = process.env) {
+module.exports = async function addNewsletterMessageAIContent(args, env = process.env) {
   // Build path with path params
-  let pathTmpl = "/calls/outgoing";
-  for (const p of []){
+  let pathTmpl = "/newsletters/{NewsletterID}/messages/{MessageID}/ai_content";
+  for (const p of [{"name":"NewsletterID","type":"string","required":true,"description":"Newsletter ID"},{"name":"MessageID","type":"string","required":true,"description":"Message ID"}]){
     const val = args[p.name];
     if (val === undefined || val === null) throw new Error('Missing path param: ' + p.name);
     pathTmpl = pathTmpl.replace('{'+p.name+'}', encodeURIComponent(String(val)));
@@ -25,14 +25,6 @@ module.exports = async function makeCall(args, env = process.env) {
   const method = "POST";
 
   const init = { method, headers };
-  
-  if (method !== 'GET'){
-    init.headers['Content-Type'] = 'application/json';
-    const bodyObj = {};
-    if (args.hasOwnProperty('to')) bodyObj['to'] = args['to'];
-    if (args.hasOwnProperty('duration')) bodyObj['duration'] = args['duration'];
-    init.body = JSON.stringify(bodyObj);
-  }
   
   const res = await fetch(url, init);
   const contentType = res.headers.get('content-type') || '';

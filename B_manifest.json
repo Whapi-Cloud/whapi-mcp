@@ -22,7 +22,7 @@
           "name": "platform",
           "type": "string",
           "required": false,
-          "description": "Browser name, OS name, OS version separated by commas. Example: 'Safari,Windows,10.0.19044' or 'Desktop,Mac OS,11.6.3'"
+          "description": "Browser name, OS name, and OS version separated by commas. Used only when the channel has no saved device profile. Supported combinations are Chrome with Windows and Chrome or Safari with Mac OS. Unknown, incompatible, or outdated values are automatically replaced with a suitable current built-in profile. The selected profile is then saved and remains stable across restarts."
         },
         {
           "name": "channel_type",
@@ -91,7 +91,7 @@
         },
         "platform": {
           "type": "string",
-          "description": "Browser name, OS name, OS version separated by commas. Example: 'Safari,Windows,10.0.19044' or 'Desktop,Mac OS,11.6.3'"
+          "description": "Browser name, OS name, and OS version separated by commas. Used only when the channel has no saved device profile. Supported combinations are Chrome with Windows and Chrome or Safari with Mac OS. Unknown, incompatible, or outdated values are automatically replaced with a suitable current built-in profile. The selected profile is then saved and remains stable across restarts."
         },
         "channel_type": {
           "type": "string",
@@ -144,7 +144,7 @@
       {
         "name": "happy-path",
         "args": {},
-        "curl": "curl -X GET -H \"Authorization: Bearer ${API_TOKEN}\" \"https://gate.whapi.cloud/health?wakeup=true&platform=Chrome%2CWhapi%2C1.6.0&channel_type=web\""
+        "curl": "curl -X GET -H \"Authorization: Bearer ${API_TOKEN}\" \"https://gate.whapi.cloud/health?wakeup=true&platform=Chrome%2CWindows%2C10.0.26200&channel_type=web\""
       }
     ]
   },
@@ -361,7 +361,7 @@
   {
     "toolName": "updateChannelSettings",
     "summary": "Update channel settings",
-    "description": "If a field is not present in the request, no change is made to that setting. For example, if 'proxy' is not sent with the request, the existing configuration for 'proxy' is unchanged.",
+    "description": "Omitted settings are reset to their default values, if defined. Settings without defaults remain unchanged.",
     "tags": [
       "Channel"
     ],
@@ -541,12 +541,16 @@
               "type": "string",
               "pattern": "^socks5h?:\\/\\/(\\S+):(\\S+)@(((?:[0-9]{1,3}\\.){3}[0-9]{1,3})|[a-zA-Z0-9.-]+):([0-9]{1,5})$|^$"
             },
+            "proxy_trust_filters": {
+              "description": "Helps custom proxies connect to WhatsApp on networks filtered by Netspark/Rimon or NetFree by accepting these providers' certificates. Disabled by default. Contact us if you need support for another provider.",
+              "type": "boolean"
+            },
             "mobile_proxy": {
               "description": "Service proxy for mobile authorization. Beta-only parameter; ignored in the production version.",
               "type": "string"
             },
             "offline_mode": {
-              "description": "When true, API will not send online status to the server on connection. This will allow you to receive push notifications to devices connected to the number. Working after reconnect.",
+              "description": "When true, API will not send online status to the server on connection. This will allow you to receive push notifications to devices connected to the number. The channel restarts automatically to apply this setting. You do not need to link your WhatsApp account again.",
               "default": false,
               "type": "boolean"
             },
@@ -558,10 +562,6 @@
             "auto_read_messages": {
               "description": "When enabled, all incoming messages are automatically marked as read as soon as they are received by the API channel. You do not need to mark each message as read manually through the API.",
               "default": false,
-              "type": "boolean"
-            },
-            "outgoing_calls_enabled": {
-              "description": "Enables outgoing calls for the channel. The default is false. Changing this setting automatically restarts the channel.",
               "type": "boolean"
             },
             "locale": {
@@ -636,6 +636,12 @@
             "description": "Use your Socks5 proxy if your account activity arouses suspicion from WhatsApp. This can help maintain anonymity and ensure smooth operation."
           },
           {
+            "name": "proxy_trust_filters",
+            "type": "boolean",
+            "required": false,
+            "description": "Helps custom proxies connect to WhatsApp on networks filtered by Netspark/Rimon or NetFree by accepting these providers' certificates. Disabled by default. Contact us if you need support for another provider."
+          },
+          {
             "name": "mobile_proxy",
             "type": "string",
             "required": false,
@@ -646,7 +652,7 @@
             "type": "boolean",
             "required": false,
             "default": false,
-            "description": "When true, API will not send online status to the server on connection. This will allow you to receive push notifications to devices connected to the number. Working after reconnect."
+            "description": "When true, API will not send online status to the server on connection. This will allow you to receive push notifications to devices connected to the number. The channel restarts automatically to apply this setting. You do not need to link your WhatsApp account again."
           },
           {
             "name": "full_history",
@@ -661,12 +667,6 @@
             "required": false,
             "default": false,
             "description": "When enabled, all incoming messages are automatically marked as read as soon as they are received by the API channel. You do not need to mark each message as read manually through the API."
-          },
-          {
-            "name": "outgoing_calls_enabled",
-            "type": "boolean",
-            "required": false,
-            "description": "Enables outgoing calls for the channel. The default is false. Changing this setting automatically restarts the channel."
           },
           {
             "name": "locale",
@@ -765,13 +765,17 @@
           "type": "string",
           "description": "Use your Socks5 proxy if your account activity arouses suspicion from WhatsApp. This can help maintain anonymity and ensure smooth operation."
         },
+        "proxy_trust_filters": {
+          "type": "boolean",
+          "description": "Helps custom proxies connect to WhatsApp on networks filtered by Netspark/Rimon or NetFree by accepting these providers' certificates. Disabled by default. Contact us if you need support for another provider."
+        },
         "mobile_proxy": {
           "type": "string",
           "description": "Service proxy for mobile authorization. Beta-only parameter; ignored in the production version."
         },
         "offline_mode": {
           "type": "boolean",
-          "description": "When true, API will not send online status to the server on connection. This will allow you to receive push notifications to devices connected to the number. Working after reconnect.",
+          "description": "When true, API will not send online status to the server on connection. This will allow you to receive push notifications to devices connected to the number. The channel restarts automatically to apply this setting. You do not need to link your WhatsApp account again.",
           "default": false
         },
         "full_history": {
@@ -783,10 +787,6 @@
           "type": "boolean",
           "description": "When enabled, all incoming messages are automatically marked as read as soon as they are received by the API channel. You do not need to mark each message as read manually through the API.",
           "default": false
-        },
-        "outgoing_calls_enabled": {
-          "type": "boolean",
-          "description": "Enables outgoing calls for the channel. The default is false. Changing this setting automatically restarts the channel."
         },
         "locale": {
           "type": "string",
@@ -3476,10 +3476,10 @@
             },
             "mentions": {
               "type": "array",
-              "description": "The numbers of the mentioned users",
+              "description": "The numbers or JIDs of the mentioned users. Use \"all\" to mention everyone in a group, with @all in the message text or caption. Can be combined with individual mentions. Mentioning everyone is not supported for short video notes.",
               "items": {
                 "type": "string",
-                "pattern": "^\\d{7,15}(@(s\\.whatsapp\\.net|lid))?$|^\\d{10,31}@g\\.us$"
+                "pattern": "^all$|^\\d{7,15}(@(s\\.whatsapp\\.net|lid))?$|^\\d{10,31}@g\\.us$"
               }
             }
           }
@@ -3532,7 +3532,7 @@
             "name": "mentions",
             "type": "array",
             "required": false,
-            "description": "The numbers of the mentioned users"
+            "description": "The numbers or JIDs of the mentioned users. Use \"all\" to mention everyone in a group, with @all in the message text or caption. Can be combined with individual mentions. Mentioning everyone is not supported for short video notes."
           }
         ]
       },
@@ -3603,7 +3603,7 @@
         },
         "mentions": {
           "type": "array",
-          "description": "The numbers of the mentioned users"
+          "description": "The numbers or JIDs of the mentioned users. Use \"all\" to mention everyone in a group, with @all in the message text or caption. Can be combined with individual mentions. Mentioning everyone is not supported for short video notes."
         }
       },
       "required": [
@@ -3757,10 +3757,10 @@
             },
             "mentions": {
               "type": "array",
-              "description": "The numbers of the mentioned users",
+              "description": "The numbers or JIDs of the mentioned users. Use \"all\" to mention everyone in a group, with @all in the message text or caption. Can be combined with individual mentions. Mentioning everyone is not supported for short video notes.",
               "items": {
                 "type": "string",
-                "pattern": "^\\d{7,15}(@(s\\.whatsapp\\.net|lid))?$|^\\d{10,31}@g\\.us$"
+                "pattern": "^all$|^\\d{7,15}(@(s\\.whatsapp\\.net|lid))?$|^\\d{10,31}@g\\.us$"
               }
             },
             "view_once": {
@@ -3839,7 +3839,7 @@
             "name": "mentions",
             "type": "array",
             "required": false,
-            "description": "The numbers of the mentioned users"
+            "description": "The numbers or JIDs of the mentioned users. Use \"all\" to mention everyone in a group, with @all in the message text or caption. Can be combined with individual mentions. Mentioning everyone is not supported for short video notes."
           },
           {
             "name": "view_once",
@@ -3930,7 +3930,7 @@
         },
         "mentions": {
           "type": "array",
-          "description": "The numbers of the mentioned users"
+          "description": "The numbers or JIDs of the mentioned users. Use \"all\" to mention everyone in a group, with @all in the message text or caption. Can be combined with individual mentions. Mentioning everyone is not supported for short video notes."
         },
         "view_once": {
           "type": "boolean",
@@ -4088,10 +4088,10 @@
             },
             "mentions": {
               "type": "array",
-              "description": "The numbers of the mentioned users",
+              "description": "The numbers or JIDs of the mentioned users. Use \"all\" to mention everyone in a group, with @all in the message text or caption. Can be combined with individual mentions. Mentioning everyone is not supported for short video notes.",
               "items": {
                 "type": "string",
-                "pattern": "^\\d{7,15}(@(s\\.whatsapp\\.net|lid))?$|^\\d{10,31}@g\\.us$"
+                "pattern": "^all$|^\\d{7,15}(@(s\\.whatsapp\\.net|lid))?$|^\\d{10,31}@g\\.us$"
               }
             },
             "view_once": {
@@ -4170,7 +4170,7 @@
             "name": "mentions",
             "type": "array",
             "required": false,
-            "description": "The numbers of the mentioned users"
+            "description": "The numbers or JIDs of the mentioned users. Use \"all\" to mention everyone in a group, with @all in the message text or caption. Can be combined with individual mentions. Mentioning everyone is not supported for short video notes."
           },
           {
             "name": "view_once",
@@ -4261,7 +4261,7 @@
         },
         "mentions": {
           "type": "array",
-          "description": "The numbers of the mentioned users"
+          "description": "The numbers or JIDs of the mentioned users. Use \"all\" to mention everyone in a group, with @all in the message text or caption. Can be combined with individual mentions. Mentioning everyone is not supported for short video notes."
         },
         "view_once": {
           "type": "boolean",
@@ -4423,10 +4423,10 @@
             },
             "mentions": {
               "type": "array",
-              "description": "The numbers of the mentioned users",
+              "description": "The numbers or JIDs of the mentioned users. Use \"all\" to mention everyone in a group, with @all in the message text or caption. Can be combined with individual mentions. Mentioning everyone is not supported for short video notes.",
               "items": {
                 "type": "string",
-                "pattern": "^\\d{7,15}(@(s\\.whatsapp\\.net|lid))?$|^\\d{10,31}@g\\.us$"
+                "pattern": "^all$|^\\d{7,15}(@(s\\.whatsapp\\.net|lid))?$|^\\d{10,31}@g\\.us$"
               }
             },
             "view_once": {
@@ -4505,7 +4505,7 @@
             "name": "mentions",
             "type": "array",
             "required": false,
-            "description": "The numbers of the mentioned users"
+            "description": "The numbers or JIDs of the mentioned users. Use \"all\" to mention everyone in a group, with @all in the message text or caption. Can be combined with individual mentions. Mentioning everyone is not supported for short video notes."
           },
           {
             "name": "view_once",
@@ -4596,7 +4596,7 @@
         },
         "mentions": {
           "type": "array",
-          "description": "The numbers of the mentioned users"
+          "description": "The numbers or JIDs of the mentioned users. Use \"all\" to mention everyone in a group, with @all in the message text or caption. Can be combined with individual mentions. Mentioning everyone is not supported for short video notes."
         },
         "view_once": {
           "type": "boolean",
@@ -5930,10 +5930,10 @@
             },
             "mentions": {
               "type": "array",
-              "description": "The numbers of the mentioned users",
+              "description": "The numbers or JIDs of the mentioned users. Use \"all\" to mention everyone in a group, with @all in the message text or caption. Can be combined with individual mentions. Mentioning everyone is not supported for short video notes.",
               "items": {
                 "type": "string",
-                "pattern": "^\\d{7,15}(@(s\\.whatsapp\\.net|lid))?$|^\\d{10,31}@g\\.us$"
+                "pattern": "^all$|^\\d{7,15}(@(s\\.whatsapp\\.net|lid))?$|^\\d{10,31}@g\\.us$"
               }
             }
           }
@@ -6014,7 +6014,7 @@
             "name": "mentions",
             "type": "array",
             "required": false,
-            "description": "The numbers of the mentioned users"
+            "description": "The numbers or JIDs of the mentioned users. Use \"all\" to mention everyone in a group, with @all in the message text or caption. Can be combined with individual mentions. Mentioning everyone is not supported for short video notes."
           }
         ]
       },
@@ -6103,7 +6103,7 @@
         },
         "mentions": {
           "type": "array",
-          "description": "The numbers of the mentioned users"
+          "description": "The numbers or JIDs of the mentioned users. Use \"all\" to mention everyone in a group, with @all in the message text or caption. Can be combined with individual mentions. Mentioning everyone is not supported for short video notes."
         }
       },
       "required": [
@@ -10458,7 +10458,7 @@
   {
     "toolName": "getMessage",
     "summary": "Get message",
-    "description": "The method returns a message from any chat by message id.",
+    "description": "Returns a message from any chat by message id. With resync=true, requests a best-effort placeholder resend and waits for a usable message in the channel store. Resync does not report phone-side NOT_FOUND or offline reasons. Revoked WhatsApp Status updates return HTTP 404.",
     "tags": [
       "Messages"
     ],
@@ -14730,7 +14730,7 @@
   {
     "toolName": "getPresence",
     "summary": "Get presence",
-    "description": "Returns the latest known presence status and last-seen time for a contact or group previously subscribed to presence updates.",
+    "description": "Returns the latest known presence of a subscribed contact or the online member count of a subscribed group. Each successful group read keeps the subscription active for 60 seconds.",
     "tags": [
       "Presences"
     ],
@@ -15022,7 +15022,7 @@
   {
     "toolName": "subscribePresence",
     "summary": "Subscribe to presence",
-    "description": "Starts tracking presence updates for a contact or group so its latest status and last-seen time can be retrieved.",
+    "description": "Starts tracking presence for a contact or an eligible group with 9 to 1024 members. Group subscriptions start in the pending state, refresh every 30 seconds while active, and expire after 60 seconds without a read or when the channel disconnects.",
     "tags": [
       "Presences"
     ],
@@ -17597,10 +17597,10 @@
             },
             "mentions": {
               "type": "array",
-              "description": "The numbers of the mentioned users",
+              "description": "The numbers or JIDs of the mentioned users. Use \"all\" to mention everyone in a group, with @all in the message text or caption. Can be combined with individual mentions. Mentioning everyone is not supported for short video notes.",
               "items": {
                 "type": "string",
-                "pattern": "^\\d{7,15}(@(s\\.whatsapp\\.net|lid))?$|^\\d{10,31}@g\\.us$"
+                "pattern": "^all$|^\\d{7,15}(@(s\\.whatsapp\\.net|lid))?$|^\\d{10,31}@g\\.us$"
               }
             }
           }
@@ -17685,7 +17685,7 @@
             "name": "mentions",
             "type": "array",
             "required": false,
-            "description": "The numbers of the mentioned users"
+            "description": "The numbers or JIDs of the mentioned users. Use \"all\" to mention everyone in a group, with @all in the message text or caption. Can be combined with individual mentions. Mentioning everyone is not supported for short video notes."
           }
         ]
       },
@@ -17784,7 +17784,7 @@
         },
         "mentions": {
           "type": "array",
-          "description": "The numbers of the mentioned users"
+          "description": "The numbers or JIDs of the mentioned users. Use \"all\" to mention everyone in a group, with @all in the message text or caption. Can be combined with individual mentions. Mentioning everyone is not supported for short video notes."
         }
       },
       "required": [
@@ -19731,7 +19731,7 @@
   {
     "toolName": "getStory",
     "summary": "Get story",
-    "description": null,
+    "description": "Returns a WhatsApp Status update. Revoked stories return HTTP 404.",
     "tags": [
       "Stories"
     ],
@@ -22070,6 +22070,136 @@
     ]
   },
   {
+    "toolName": "addNewsletterMessageAIContent",
+    "summary": "Label newsletter message as AI content",
+    "description": "Adds an AI content label to an existing WhatsApp Channel image or video post. Question posts and other message types are not supported. The label is added after publication; this operation has no request body. Success reports WhatsApp confirmation and does not guarantee that a local copy of the message was updated.",
+    "tags": [
+      "Newsletters"
+    ],
+    "http": {
+      "method": "POST",
+      "path": "/newsletters/{NewsletterID}/messages/{MessageID}/ai_content",
+      "pathParams": [
+        {
+          "name": "NewsletterID",
+          "type": "string",
+          "required": true,
+          "description": "Newsletter ID"
+        },
+        {
+          "name": "MessageID",
+          "type": "string",
+          "required": true,
+          "description": "Message ID"
+        }
+      ],
+      "queryParams": [],
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer ${API_TOKEN}",
+          "required": true
+        }
+      ],
+      "requestBody": {
+        "contentType": null,
+        "schema": null,
+        "fields": []
+      },
+      "response": {
+        "contentTypes": [
+          "application/json"
+        ],
+        "successStatusRange": [
+          200,
+          299
+        ]
+      },
+      "pagination": {
+        "enabled": false,
+        "params": {
+          "limitParam": "limit",
+          "offsetParam": "offset",
+          "pageParam": null,
+          "cursorParam": null
+        }
+      },
+      "timeouts": {
+        "requestMs": 30000
+      },
+      "retries": {
+        "enabled": false,
+        "maxAttempts": 0,
+        "backoffMs": 0
+      }
+    },
+    "security": {
+      "type": "bearer",
+      "envTokenName": "API_TOKEN",
+      "headerName": "Authorization",
+      "headerTemplate": "Bearer ${API_TOKEN}"
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "NewsletterID": {
+          "type": "string",
+          "description": "Newsletter ID"
+        },
+        "MessageID": {
+          "type": "string",
+          "description": "Message ID"
+        }
+      },
+      "required": [
+        "NewsletterID",
+        "MessageID"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "integer"
+        },
+        "content": {}
+      }
+    },
+    "errorMapping": [
+      {
+        "status": 400,
+        "error": "BadRequest"
+      },
+      {
+        "status": 401,
+        "error": "Unauthorized"
+      },
+      {
+        "status": 403,
+        "error": "Forbidden"
+      },
+      {
+        "status": 404,
+        "error": "NotFound"
+      },
+      {
+        "status": 429,
+        "error": "RateLimited"
+      },
+      {
+        "status": 500,
+        "error": "ServerError"
+      }
+    ],
+    "examples": [
+      {
+        "name": "happy-path",
+        "args": {},
+        "curl": "curl -X POST -H \"Authorization: Bearer ${API_TOKEN}\" \"https://gate.whapi.cloud/newsletters/{NewsletterID}/messages/{MessageID}/ai_content\""
+      }
+    ]
+  },
+  {
     "toolName": "createNewsletterAdminInvite",
     "summary": "Create Newsletter admin-invite",
     "description": "This method is responsible for sending an invitation for WhatsApp Channel administrator. Once the invitation is created, an invitation message will be sent to the contact",
@@ -22845,10 +22975,10 @@
             },
             "mentions": {
               "type": "array",
-              "description": "The numbers of the mentioned users",
+              "description": "The numbers or JIDs of the mentioned users. Use \"all\" to mention everyone in a group, with @all in the message text or caption. Can be combined with individual mentions. Mentioning everyone is not supported for short video notes.",
               "items": {
                 "type": "string",
-                "pattern": "^\\d{7,15}(@(s\\.whatsapp\\.net|lid))?$|^\\d{10,31}@g\\.us$"
+                "pattern": "^all$|^\\d{7,15}(@(s\\.whatsapp\\.net|lid))?$|^\\d{10,31}@g\\.us$"
               }
             }
           }
@@ -22933,7 +23063,7 @@
             "name": "mentions",
             "type": "array",
             "required": false,
-            "description": "The numbers of the mentioned users"
+            "description": "The numbers or JIDs of the mentioned users. Use \"all\" to mention everyone in a group, with @all in the message text or caption. Can be combined with individual mentions. Mentioning everyone is not supported for short video notes."
           }
         ]
       },
@@ -23032,7 +23162,7 @@
         },
         "mentions": {
           "type": "array",
-          "description": "The numbers of the mentioned users"
+          "description": "The numbers or JIDs of the mentioned users. Use \"all\" to mention everyone in a group, with @all in the message text or caption. Can be combined with individual mentions. Mentioning everyone is not supported for short video notes."
         }
       },
       "required": [
@@ -26828,10 +26958,10 @@
             },
             "mentions": {
               "type": "array",
-              "description": "The numbers of the mentioned users",
+              "description": "The numbers or JIDs of the mentioned users. Use \"all\" to mention everyone in a group, with @all in the message text or caption. Can be combined with individual mentions. Mentioning everyone is not supported for short video notes.",
               "items": {
                 "type": "string",
-                "pattern": "^\\d{7,15}(@(s\\.whatsapp\\.net|lid))?$|^\\d{10,31}@g\\.us$"
+                "pattern": "^all$|^\\d{7,15}(@(s\\.whatsapp\\.net|lid))?$|^\\d{10,31}@g\\.us$"
               }
             }
           }
@@ -26923,7 +27053,7 @@
             "name": "mentions",
             "type": "array",
             "required": false,
-            "description": "The numbers of the mentioned users"
+            "description": "The numbers or JIDs of the mentioned users. Use \"all\" to mention everyone in a group, with @all in the message text or caption. Can be combined with individual mentions. Mentioning everyone is not supported for short video notes."
           }
         ]
       },
@@ -27027,7 +27157,7 @@
         },
         "mentions": {
           "type": "array",
-          "description": "The numbers of the mentioned users"
+          "description": "The numbers or JIDs of the mentioned users. Use \"all\" to mention everyone in a group, with @all in the message text or caption. Can be combined with individual mentions. Mentioning everyone is not supported for short video notes."
         }
       },
       "required": [
@@ -32050,162 +32180,9 @@
     ]
   },
   {
-    "toolName": "makeCall",
-    "summary": "Make an attention call",
-    "description": "Places a brief WhatsApp call intended to attract the recipient's attention. Enable `outgoing_calls_enabled` in the channel settings before using this endpoint. The call is automatically terminated after the configured `duration` (0–30 seconds, default 5). A successful response confirms only that WhatsApp acknowledged the call offer; it does not confirm ringing or answer. This endpoint does not establish a VoIP media stream.",
-    "tags": [
-      "Calls"
-    ],
-    "http": {
-      "method": "POST",
-      "path": "/calls/outgoing",
-      "pathParams": [],
-      "queryParams": [],
-      "headers": [
-        {
-          "name": "Authorization",
-          "value": "Bearer ${API_TOKEN}",
-          "required": true
-        }
-      ],
-      "requestBody": {
-        "contentType": "application/json",
-        "schema": {
-          "title": "Make call request body",
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "to": {
-              "type": "string",
-              "minLength": 1,
-              "description": "WhatsApp phone number or private chat ID to call",
-              "example": "1234567891@s.whatsapp.net"
-            },
-            "duration": {
-              "type": "integer",
-              "description": "Post-acknowledgement attention window in seconds before automatic termination. A value of 0 terminates immediately.",
-              "default": 5,
-              "minimum": 0,
-              "maximum": 30
-            }
-          },
-          "required": [
-            "to"
-          ]
-        },
-        "fields": [
-          {
-            "name": "to",
-            "type": "string",
-            "required": true,
-            "description": "WhatsApp phone number or private chat ID to call"
-          },
-          {
-            "name": "duration",
-            "type": "integer",
-            "required": false,
-            "default": 5,
-            "description": "Post-acknowledgement attention window in seconds before automatic termination. A value of 0 terminates immediately."
-          }
-        ]
-      },
-      "response": {
-        "contentTypes": [
-          "application/json"
-        ],
-        "successStatusRange": [
-          200,
-          299
-        ]
-      },
-      "pagination": {
-        "enabled": false,
-        "params": {
-          "limitParam": "limit",
-          "offsetParam": "offset",
-          "pageParam": null,
-          "cursorParam": null
-        }
-      },
-      "timeouts": {
-        "requestMs": 30000
-      },
-      "retries": {
-        "enabled": false,
-        "maxAttempts": 0,
-        "backoffMs": 0
-      }
-    },
-    "security": {
-      "type": "bearer",
-      "envTokenName": "API_TOKEN",
-      "headerName": "Authorization",
-      "headerTemplate": "Bearer ${API_TOKEN}"
-    },
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "to": {
-          "type": "string",
-          "description": "WhatsApp phone number or private chat ID to call"
-        },
-        "duration": {
-          "type": "integer",
-          "description": "Post-acknowledgement attention window in seconds before automatic termination. A value of 0 terminates immediately.",
-          "default": 5
-        }
-      },
-      "required": [
-        "to"
-      ]
-    },
-    "outputSchema": {
-      "type": "object",
-      "properties": {
-        "status": {
-          "type": "integer"
-        },
-        "content": {}
-      }
-    },
-    "errorMapping": [
-      {
-        "status": 400,
-        "error": "BadRequest"
-      },
-      {
-        "status": 401,
-        "error": "Unauthorized"
-      },
-      {
-        "status": 403,
-        "error": "Forbidden"
-      },
-      {
-        "status": 404,
-        "error": "NotFound"
-      },
-      {
-        "status": 429,
-        "error": "RateLimited"
-      },
-      {
-        "status": 500,
-        "error": "ServerError"
-      }
-    ],
-    "examples": [
-      {
-        "name": "happy-path",
-        "args": {},
-        "curl": "curl -X POST -H \"Authorization: Bearer ${API_TOKEN}\" \"https://gate.whapi.cloud/calls/outgoing\""
-      }
-    ]
-  },
-  {
     "toolName": "getBotList",
     "summary": "Get bots",
-    "description": "Returns the list of bots available for the account",
+    "description": "Returns catalog bots and resolvable UGC bots found in the account chats. Non-fatal WhatsApp limitations are reported in warnings.",
     "tags": [
       "Bots"
     ],
@@ -32322,7 +32299,7 @@
           "name": "BotID",
           "type": "string",
           "required": true,
-          "description": "WhatsApp ID of the AI bot returned by GET /bots"
+          "description": "WhatsApp ID of an AI bot returned by GET /bots or a valid UGC bot JID"
         }
       ],
       "queryParams": [],
@@ -32395,7 +32372,7 @@
       "properties": {
         "BotID": {
           "type": "string",
-          "description": "WhatsApp ID of the AI bot returned by GET /bots"
+          "description": "WhatsApp ID of an AI bot returned by GET /bots or a valid UGC bot JID"
         },
         "body": {
           "type": "string",

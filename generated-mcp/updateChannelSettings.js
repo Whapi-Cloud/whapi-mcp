@@ -36,11 +36,11 @@ module.exports = async function updateChannelSettings(args, env = process.env) {
     if (args.hasOwnProperty('media')) bodyObj['media'] = args['media'];
     if (args.hasOwnProperty('webhooks')) bodyObj['webhooks'] = args['webhooks'];
     if (args.hasOwnProperty('proxy')) bodyObj['proxy'] = args['proxy'];
+    if (args.hasOwnProperty('proxy_trust_filters')) bodyObj['proxy_trust_filters'] = args['proxy_trust_filters'];
     if (args.hasOwnProperty('mobile_proxy')) bodyObj['mobile_proxy'] = args['mobile_proxy'];
     if (args.hasOwnProperty('offline_mode')) bodyObj['offline_mode'] = args['offline_mode'];
     if (args.hasOwnProperty('full_history')) bodyObj['full_history'] = args['full_history'];
     if (args.hasOwnProperty('auto_read_messages')) bodyObj['auto_read_messages'] = args['auto_read_messages'];
-    if (args.hasOwnProperty('outgoing_calls_enabled')) bodyObj['outgoing_calls_enabled'] = args['outgoing_calls_enabled'];
     if (args.hasOwnProperty('locale')) bodyObj['locale'] = args['locale'];
     if (args.hasOwnProperty('mock_pairing_code')) bodyObj['mock_pairing_code'] = args['mock_pairing_code'];
     if (args.hasOwnProperty('ignored_presences')) bodyObj['ignored_presences'] = args['ignored_presences'];

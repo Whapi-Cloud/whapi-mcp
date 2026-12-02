@@ -2,7 +2,7 @@ const fetch = require('node-fetch');
 module.exports = async function sendBotMessage(args, env = process.env) {
   // Build path with path params
   let pathTmpl = "/bots/{BotID}/messages";
-  for (const p of [{"name":"BotID","type":"string","required":true,"description":"WhatsApp ID of the AI bot returned by GET /bots"}]){
+  for (const p of [{"name":"BotID","type":"string","required":true,"description":"WhatsApp ID of an AI bot returned by GET /bots or a valid UGC bot JID"}]){
     const val = args[p.name];
     if (val === undefined || val === null) throw new Error('Missing path param: ' + p.name);
     pathTmpl = pathTmpl.replace('{'+p.name+'}', encodeURIComponent(String(val)));

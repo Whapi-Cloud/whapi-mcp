@@ -10,7 +10,7 @@ module.exports = async function checkHealth(args, env = process.env) {
 
   // Query string
   const queryPairs = [];
-  for (const q of [{"name":"wakeup","type":"boolean","required":false,"default":true,"description":"If set to false, the channel will not launch"},{"name":"platform","type":"string","required":false,"description":"Browser name, OS name, OS version separated by commas. Example: 'Safari,Windows,10.0.19044' or 'Desktop,Mac OS,11.6.3'"},{"name":"channel_type","type":"string","required":false,"enum":["web","mobile"],"default":"web","description":"Channel type. Web - for linking existing WA account via WA Web, Mobile - for creating new WA account"}]){
+  for (const q of [{"name":"wakeup","type":"boolean","required":false,"default":true,"description":"If set to false, the channel will not launch"},{"name":"platform","type":"string","required":false,"description":"Browser name, OS name, and OS version separated by commas. Used only when the channel has no saved device profile. Supported combinations are Chrome with Windows and Chrome or Safari with Mac OS. Unknown, incompatible, or outdated values are automatically replaced with a suitable current built-in profile. The selected profile is then saved and remains stable across restarts."},{"name":"channel_type","type":"string","required":false,"enum":["web","mobile"],"default":"web","description":"Channel type. Web - for linking existing WA account via WA Web, Mobile - for creating new WA account"}]){
     const v = args[q.name];
     if (v === undefined || v === null) continue;
     queryPairs.push(encodeURIComponent(q.name) + '=' + encodeURIComponent(String(v)));
